@@ -150,3 +150,24 @@ int Grid::countDeadCells() const {
     }
     return count;
 }
+
+void Grid::fusionGrid(Grid &figure, int x, int y) {
+    if (this->height < figure.getHeight() || this->width < figure.getWidth()) {
+        cerr << "La figure est trop grande pour la grille" << endl;
+    } else {
+        for (int i = 0; i <= figure.height; ++i) {
+            int a = i + y;
+            if (height < i) {
+                a = a % height;
+            }
+            for (int j = 0; j <= figure.width; ++j) {
+                int b = j + x;
+                if (width < j) {
+                    b = b % width;
+                }
+                this->setCellState(a, b, figure.isCellAlive(i, j));
+                this->setCellObstacle(a, b, figure.isCellObstacle(i, j));
+            }
+        }
+    }
+}

@@ -30,6 +30,7 @@ public:
     int countAliveCells() const;
     int countDeadCells() const;
     std::string gridToString() const;
+    void fusionGrid(Grid &figure, int x, int y);
 };
 
 #endif // GRID_H
