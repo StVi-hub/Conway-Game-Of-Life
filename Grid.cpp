@@ -12,20 +12,49 @@ using namespace std;
 Grid::Grid(int width, int height) : width(width), height(height), cells(width, vector<Cell>(height)) {}
 
 void Grid::update() {
-    int numTasks = 3;
-    int rowsPerTask = height / numTasks;
+    // Création d'une copie initiale unique partagée par tous les threads
+    std::vector<std::vector<Cell>> newCells = cells;
+
+    int numTasks = 3; // Nombre de threads
+    int rowsPerTask = height / numTasks; // Lignes par thread
     std::vector<std::future<void>> futures;
 
+    // Lancement des threads pour traiter des sections distinctes
     for (int i = 0; i < numTasks; ++i) {
         int startRow = i * rowsPerTask;
         int endRow = (i == numTasks - 1) ? height : startRow + rowsPerTask;
-        futures.push_back(std::async(std::launch::async, &Grid::updateSection, this, startRow, endRow));
+
+        // Chaque thread met à jour une section de la grille
+        futures.push_back(std::async(std::launch::async, [this, &newCells, startRow, endRow]() {
+            for (int y = startRow; y < endRow; ++y) {
+                for (int x = 0; x < width; ++x) {
+                    if (isCellObstacle(x, y)) {
+                        continue; // Ignore les obstacles
+                    }
+
+                    int aliveNeighbors = countAliveNeighbors(x, y);
+                    bool isAlive = isCellAlive(x, y);
+
+                    // Applique les règles du jeu
+                    if (isAlive && (aliveNeighbors < 2 || aliveNeighbors > 3)) {
+                        newCells[x][y].setAlive(false); // Meurt
+                    } else if (!isAlive && aliveNeighbors == 3) {
+                        newCells[x][y].setAlive(true); // Devient vivante
+                    }
+                }
+            }
+        }));
     }
 
+    // Attendre que tous les threads aient terminé
     for (auto& future : futures) {
         future.get();
     }
+
+    // Mise à jour de l'état principal (séquentielle)
+    cells = newCells;
 }
+
 
 std::string Grid::gridToString() const {
     std::string result;
@@ -151,23 +180,31 @@ int Grid::countDeadCells() const {
     return count;
 }
 
-void Grid::fusionGrid(Grid &figure, int x, int y) {
+void Grid::fusionGrid(Grid &figure, int y, int x) {
+    // Vérification des dimensions (pas plus grande que la grille)
     if (this->height < figure.getHeight() || this->width < figure.getWidth()) {
-        cerr << "La figure est trop grande pour la grille" << endl;
-    } else {
-        for (int i = 0; i <= figure.height; ++i) {
-            int a = i + y;
-            if (height < i) {
-                a = a % height;
-            }
-            for (int j = 0; j <= figure.width; ++j) {
-                int b = j + x;
-                if (width < j) {
-                    b = b % width;
-                }
-                this->setCellState(a, b, figure.isCellAlive(i, j));
-                this->setCellObstacle(a, b, figure.isCellObstacle(i, j));
-            }
+        std::cerr << "La figure est trop grande pour la grille" << std::endl;
+        return;
+    }
+
+    // Parcours de toutes les cellules de la figure
+    for (int i = 0; i < figure.getHeight(); ++i) {
+        for (int j = 0; j < figure.getWidth(); ++j) {
+            // Calcul pour la grille torique
+            int a = (i + y) % this->width;
+            int b = (j + x) % this->height;
+
+            // Gestion des indices négatifs
+            if (a < 0) a += this->width;
+            if (b < 0) b += this->height;
+
+            // Remplacement de l'etat des cellules de la grille
+            bool cellAlive = figure.isCellAlive(j, i);
+            bool cellObstacle = figure.isCellObstacle(j, i);
+
+            cout << "Cellule " << b << " " << a << " " << cellAlive << endl; //Affichage des changements
+            this->setCellState(a, b, cellAlive);
+            this->setCellObstacle(a, b, cellObstacle);
         }
     }
 }

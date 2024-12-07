@@ -31,8 +31,10 @@ void SaveFile::setCellStates(Grid& grid, const std::vector<std::vector<char>>& t
             std::cout << "Setting cell (" << x << ", " << y << ") to state " << state << std::endl;
             if (state == '1') {
                 grid.setCellState(x, y, true);
+                grid.setCellObstacle(x, y, false);
             } else if (state == '0') {
                 grid.setCellState(x, y, false);
+                grid.setCellObstacle(x, y, false);
             } else if (state == 'X') {
                 grid.setCellState(x, y, true);
                 grid.setCellObstacle(x, y, true);

@@ -9,6 +9,7 @@
 //** Almost all the problems were solved,
 using namespace std;
 
+
 std::tuple<std::string, int, int, int> Interface::getUserInput() {
     string filename;
     int maxIterations;
@@ -96,6 +97,38 @@ void Interface::drawButtons(sf::RenderWindow& window) const {
     window.draw(pauseButton);
 }
 
+void Interface::handleKeyPress(GameOfLife& game) const {
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Space)) {
+        game.togglePause();
+    } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::G)) {
+        game.togglePause();
+        int x = 0;
+        int y = 0;
+        cout << "Positionner la figure avec les fleches puis faire 'entrer'" << endl;
+        bool positionnement = true;
+        while(positionnement) {
+            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Enter)) {
+                positionnement = false;
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Up)) {
+                y -= 1;
+                y = y % game.getGrid().getHeight();
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Down)) {
+                y += 1;
+                y = y % game.getGrid().getHeight();
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right)) {
+                x += 1;
+                x = x % game.getGrid().getWidth();
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left)) {
+                x -= 1;
+                x = x % game.getGrid().getWidth();
+            }
+            game.setXCursor(x);
+            game.setYCursor(y);
+        }
+    }
+}
+
+
 void Interface::handleButtonPress(sf::RenderWindow& window, GameOfLife& game) const {
     sf::Vector2i mousePos = sf::Mouse::getPosition(window);
 
@@ -180,12 +213,28 @@ void Interface::compteur(GameOfLife& game) const {
 }
 
 void Interface::handleEvents(sf::RenderWindow& window, GameOfLife& game) const {
+    int x;
+    int y;
     sf::Event event{};
     while (window.pollEvent(event)) {
         if (event.type == sf::Event::Closed) {
             window.close();
         } else if (event.type == sf::Event::MouseButtonPressed) {
             handleButtonPress(window, game);
+        } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Up)) {
+            game.setYCursor((game.getYCursor()-1)%game.getGrid().getHeight());
+
+        } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Down)) {
+            game.setYCursor((game.getYCursor()+1)%game.getGrid().getHeight());
+
+        } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right)) {
+            game.setXCursor((game.getXCursor()+1)%game.getGrid().getWidth());
+
+        } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left)) {
+            game.setXCursor((game.getXCursor()-1)%game.getGrid().getWidth());
+
+        } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Enter)) {
+            game.createFigure("glider.txt");
         }
     }
 }

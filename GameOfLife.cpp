@@ -1,7 +1,7 @@
 // GameOfLife.cpp
 #include "GameOfLife.h"
 #include <chrono>
-#include<Interface.h>
+#include "Interface.h"
 #include <thread>
 #include <filesystem>
 #include <fstream>
@@ -34,10 +34,34 @@ void GameOfLife::runSFML() {
     while (window.isOpen()) {
         sf::Event event;
         while (window.pollEvent(event)) {
+            if (event.type == sf::Event::KeyPressed) {
+                Interface().handleKeyPress(*this);
+            };
             if (event.type == sf::Event::Closed)
                 window.close();
-            if (event.type == sf::Event::MouseButtonPressed)
+            if (event.type == sf::Event::MouseButtonPressed) {
                 Interface().handleButtonPress(window, *this);
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Up)) {
+                setYCursor((getYCursor() - 1 + getGrid().getHeight()) % getGrid().getHeight());
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Down)) {
+                setYCursor((getYCursor() + 1) % getGrid().getHeight());
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right)) {
+                setXCursor((getXCursor() + 1) % getGrid().getWidth());
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left)) {
+                setXCursor((getXCursor() - 1 + getGrid().getWidth()) % getGrid().getWidth());
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Enter)) {
+                createFigure("glider.txt");
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::A)) {
+                createFigure("forme_1.txt");
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::B)) {
+                createFigure("forme_2.txt");
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::C)) {
+                createFigure("forme_3.txt");
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::V)) {
+                createFigure("vie.txt");
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::M)) {
+                createFigure("mort.txt");
+            }
         }
 
         if (clock.getElapsedTime().asMilliseconds() >= getSpeed()) {
@@ -49,6 +73,11 @@ void GameOfLife::runSFML() {
 
         window.clear();
         draw(window);
+
+        sf::RectangleShape cursor = createCursor();
+        cursor.setPosition(getXCursor() * cellSize, getYCursor() * cellSize);
+        window.draw(cursor);
+
         window.display();
     }
 
@@ -82,6 +111,19 @@ void GameOfLife::runConsole() {
         outFile.close();
     }
 }
+
+void GameOfLife::createFigure(std::string filename) {
+    Grid figure = Grid(1,1);
+    SaveFile::load(figure, filename);
+    grid.fusionGrid(figure, getXCursor(), getYCursor());
+};
+
+sf::RectangleShape GameOfLife::createCursor() {
+    int cellSize = getCellSize();
+    sf::RectangleShape cursor(sf::Vector2f(cellSize - 1, cellSize - 1));
+    cursor.setFillColor(sf::Color::Blue);
+    return cursor;
+};
 
 void GameOfLife::setSpeed(int newSpeed) {
     speed = newSpeed > 0 ? newSpeed : speed;
@@ -130,6 +172,22 @@ const Grid& GameOfLife::getGrid() const {
 
 int GameOfLife::getCellSize() const {
     return cellSize;
+}
+
+void GameOfLife::setXCursor(int x) {
+    this->xCursor = x;
+}
+
+void GameOfLife::setYCursor(int y) {
+    this->yCursor = y;
+}
+
+int GameOfLife::getXCursor() {
+    return xCursor;
+}
+
+int GameOfLife::getYCursor() {
+    return yCursor;
 }
 
 void GameOfLife::draw(sf::RenderWindow& window) const {

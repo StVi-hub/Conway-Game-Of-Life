@@ -11,11 +11,12 @@
 
 class Interface {
 public:
-    static void Interaction() ;
+    static void Interaction();
     void compteur(GameOfLife& game) const;
     void handleButtonPress(sf::RenderWindow& window, GameOfLife& game) const;
     static std::tuple<std::string, int, int, int> getUserInput() ;
     void handleEvents(sf::RenderWindow& window, GameOfLife& game) const;
+    void handleKeyPress(GameOfLife& game) const;
 private:
     void createButtons() const;
     void drawButtons(sf::RenderWindow& window) const;

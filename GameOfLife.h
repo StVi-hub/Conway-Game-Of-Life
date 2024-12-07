@@ -29,14 +29,23 @@ public:
     const Grid& getGrid() const;
     int getCellSize() const;
     sf::Color getCellColor(int x, int y) const;
+    void createFigure(std::string filename);
+    void setXCursor(int x);
+    void setYCursor(int y);
+    int getXCursor();
+    int getYCursor();
+    sf::RectangleShape createCursor();
 private:
+    bool afficherCursor;
+    int xCursor;
+    int yCursor;
     Grid grid;
     int maxIterations;
     int speed;
     int useSFML;
     bool paused;
     int currentIteration=0;
-    const int cellSize = 20;
+    const int cellSize = 10;
     std::unordered_set<std::string> previousStates;
 };
 
