@@ -38,7 +38,10 @@ std::tuple<std::string, int, int, int, bool> Interface::getUserInput() {
         cin >> maxIterations;
         if (cin.fail() || maxIterations <= 0) {
             cerr << "Invalid number of iterations. Please enter a positive integer." << endl;
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
         } else {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
             break;
         }
     }
@@ -49,8 +52,10 @@ std::tuple<std::string, int, int, int, bool> Interface::getUserInput() {
         cin >> useSFML;
         if (cin.fail() || (useSFML != 1 && useSFML != 2)) {
             cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
             cerr << "Invalid option. Please enter 1 for console or 2 for SFML." << endl;
         } else {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
             break;
         }
     }
@@ -61,7 +66,10 @@ std::tuple<std::string, int, int, int, bool> Interface::getUserInput() {
         cin >> speed;
         if (cin.fail() || speed <= 0) {
             cerr << "Invalid speed. Please enter a positive integer." << endl;
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
         } else {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
             break;
         }
     }
@@ -73,9 +81,11 @@ std::tuple<std::string, int, int, int, bool> Interface::getUserInput() {
         cin >> toricOption;
         if (cin.fail() || (toricOption != 1 && toricOption != 2)) {
             cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
             cerr << "Invalid option. Please enter 1 for toric or 2 for normal." << endl;
         } else {
-            isToric = (toricOption == 1);
+            isToric = toricOption;
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
             break;
         }
     }
