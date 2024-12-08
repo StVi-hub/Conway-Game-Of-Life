@@ -13,8 +13,8 @@
 class Grid {
 private:
     int countAliveNeighbors(int x, int y) const;
-    int countAliveNeighborsTo(int x, int y) const;
-    int width, height;
+    int width;
+    int height;
     std::vector<std::vector<Cell>> cells;
     void updateSection(int startRow, int endRow, std::vector<std::vector<Cell>>& newCells);
 public:

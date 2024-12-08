@@ -161,30 +161,32 @@ int Grid::countDeadCells() const {
 }
 
 void Grid::fusionGrid(Grid &figure, int y, int x) {
-    // Vérification des dimensions (pas plus grande que la grille)
+    // Check if the figure is larger than the grid
     if (this->height < figure.getHeight() || this->width < figure.getWidth()) {
-        std::cerr << "La figure est trop grande pour la grille" << std::endl;
+        std::cerr << "The figure is too large for the grid" << std::endl;
         return;
     }
 
-    // Parcours de toutes les cellules de la figure
+    // Iterate over all cells in the figure
     for (int i = 0; i < figure.getHeight(); ++i) {
         for (int j = 0; j < figure.getWidth(); ++j) {
-            // Calcul pour la grille torique
-            int a = (i + y) % this->width;
-            int b = (j + x) % this->height;
+            // Calculate the position in the main grid
+            int a = (i + y) % this->height;
+            int b = (j + x) % this->width;
 
-            // Gestion des indices négatifs
-            if (a < 0) a += this->width;
-            if (b < 0) b += this->height;
+            // Handle negative indices
+            if (a < 0) a += this->height;
+            if (b < 0) b += this->width;
 
-            // Remplacement de l'etat des cellules de la grille
-            bool cellAlive = figure.isCellAlive(j, i);
-            bool cellObstacle = figure.isCellObstacle(j, i);
+            // Check if the current cell in the main grid is not an obstacle
+            if (!this->isCellObstacle(b, a)) {
+                // Set the state of the cells in the main grid
+                bool cellAlive = figure.isCellAlive(j, i);
+                bool cellObstacle = figure.isCellObstacle(j, i);
 
-            //cout << "Cellule " << b << " " << a << " " << cellAlive << endl; //Affichage des changements
-            this->setCellState(a, b, cellAlive);
-            this->setCellObstacle(a, b, cellObstacle);
+                this->setCellState(b, a, cellAlive);
+                this->setCellObstacle(b, a, cellObstacle);
+            }
         }
     }
 }

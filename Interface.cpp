@@ -4,6 +4,9 @@
 #include <fstream>
 #include <tuple>
 #include <format>
+#include <thread>
+
+
 
 //*** Code with 18 problems of optimization 4 critics and 14 remarks
 //** Almost all the problems were solved,
@@ -213,4 +216,126 @@ void Interface::handleEvents(sf::RenderWindow& window, GameOfLife& game) const {
             handleButtonPress(window, game);
         }
     }
+}
+
+void Interface::runSFML(GameOfLife& game) {
+    int windowWidth = game.getGrid().getWidth() * cellSize;
+    int windowHeight = game.getGrid().getHeight() * cellSize;
+    sf::RenderWindow window(sf::VideoMode(windowWidth, windowHeight), "Game of Life Interface");
+
+    std::thread compteurThread(&Interface::compteur, this, std::ref(game));
+
+    sf::Clock clock;
+    while (window.isOpen()) {
+        sf::Event event;
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed) {
+                window.close();
+                std::exit(0);
+            }
+            if (event.type == sf::Event::MouseButtonPressed) {
+                handleButtonPress(window, game);
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Up)) {
+                yCursor = (yCursor - 1 + game.getGrid().getHeight()) % game.getGrid().getHeight();
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Down)) {
+                yCursor = (yCursor + 1) % game.getGrid().getHeight();
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right)) {
+                xCursor = (xCursor + 1) % game.getGrid().getWidth();
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left)) {
+                xCursor = (xCursor - 1 + game.getGrid().getWidth()) % game.getGrid().getWidth();
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Enter)) {
+                game.createFigure("glider.txt", *this);
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::A)) {
+                game.createFigure("forme_1.txt", *this);
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::B)) {
+                game.createFigure("forme_2.txt", *this);
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::C)) {
+                game.createFigure("forme_3.txt", *this);
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::V)) {
+                game.createFigure("vie.txt", *this);
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::M)) {
+                game.createFigure("mort.txt", *this);
+            }
+        }
+
+        if (clock.getElapsedTime().asMilliseconds() >= game.getSpeed()) {
+            if (!game.isPaused()) {
+                game.update();
+            }
+            clock.restart();
+        }
+
+        window.clear();
+        draw(window, game);
+
+        sf::RectangleShape cursor = createCursor(game);
+        cursor.setPosition(xCursor * cellSize, yCursor * cellSize);
+        window.draw(cursor);
+
+        window.display();
+    }
+
+    if (compteurThread.joinable()) {
+        compteurThread.join();
+    }
+}
+
+void Interface::draw(sf::RenderWindow& window, const GameOfLife& game) const {
+    int width = game.getGrid().getWidth();
+    int height = game.getGrid().getHeight();
+
+    sf::VertexArray cells(sf::Quads, width * height * 4);
+
+    for (int x = 0; x < width; ++x) {
+        for (int y = 0; y < height; ++y) {
+            int index = (x + y * width) * 4;
+            sf::Color color = getCellColor(game, x, y);
+
+            cells[index].position = sf::Vector2f(x * cellSize, y * cellSize);
+            cells[index + 1].position = sf::Vector2f((x + 1) * cellSize, y * cellSize);
+            cells[index + 2].position = sf::Vector2f((x + 1) * cellSize, (y + 1) * cellSize);
+            cells[index + 3].position = sf::Vector2f(x * cellSize, (y + 1) * cellSize);
+
+            cells[index].color = color;
+            cells[index + 1].color = color;
+            cells[index + 2].color = color;
+            cells[index + 3].color = color;
+        }
+    }
+
+    window.draw(cells);
+}
+
+sf::Color Interface::getCellColor(const GameOfLife& game, int x, int y) const {
+    if (game.getGrid().isCellAlive(x, y)) {
+        return game.getGrid().isCellObstacle(x, y) ? sf::Color::Yellow : sf::Color::Green;
+    } else {
+        return game.getGrid().isCellObstacle(x, y) ? sf::Color::Red : sf::Color::Black;
+    }
+}
+
+int Interface::getCellSize() const {
+    return cellSize;
+}
+
+sf::RectangleShape Interface::createCursor(const GameOfLife& game) const {
+    int cellSize = getCellSize();
+    sf::RectangleShape cursor(sf::Vector2f(cellSize - 1, cellSize - 1));
+    cursor.setFillColor(sf::Color::Blue);
+    return cursor;
+}
+
+
+void Interface::setXCursor(int x) {
+    xCursor = x;
+}
+
+
+void Interface::setYCursor(int y) {
+    yCursor = y;
+}
+
+
+void Interface::setCellSize(int size) {
+    cellSize = size;
 }

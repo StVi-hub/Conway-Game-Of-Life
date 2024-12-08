@@ -29,7 +29,6 @@ void SaveFile::setCellStates(Grid& grid, const std::vector<std::vector<char>>& t
     for (int y = startRow; y < endRow; ++y) {
         for (int x = 0; x < width; ++x) {
             char state = tempGrid[y][x];
-            //std::cout << "Setting cell (" << x << ", " << y << ") to state " << state << std::endl;
             if (state == '1') {
                 grid.setCellState(x, y, true);
             } else if (state == '0') {
@@ -73,15 +72,6 @@ void SaveFile::load(Grid& grid, const std::string& filename) {
     }
 
     file.close();
-
-    /*// Print the temporary grid for debugging
-    std::cout << "Temporary grid data:" << std::endl;
-    for (const auto& row : tempGrid) {
-        for (char cell : row) {
-            std::cout << cell << ' ';
-        }
-        std::cout << std::endl;
-    }*/
 
     // Use 3 async tasks to set the cell states
     int numTasks = 3;
