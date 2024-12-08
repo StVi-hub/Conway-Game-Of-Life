@@ -1,7 +1,7 @@
 #include "SaveFile.h"
 #include <fstream>
 #include <iostream>
-#include <future>
+#include "Grid.h"
 #include <thread>
 //*** Problem that i still don't know how to solve neither understant the problem, is in line 10.
 
@@ -58,7 +58,7 @@ void SaveFile::load(Grid& grid, const std::string& filename) {
     int height;
     file >> width >> height;
     std::cout << "Grid dimensions: " << width << "x" << height << std::endl;
-    grid = Grid(width, height, false);
+    grid = Grid(width, height, grid.isToric);
 
     std::string line;
     std::getline(file, line); // consume the newline after dimensions
