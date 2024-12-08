@@ -1,10 +1,11 @@
+
 #include "SaveFile.h"
 #include <fstream>
 #include <iostream>
 #include "Grid.h"
 #include <thread>
-//*** Problem that i still don't know how to solve neither understant the problem, is in line 10.
 
+// Save the grid to a file
 void SaveFile::save(const Grid& grid, const std::string& filename) {
     std::ofstream file(filename);
     if (!file.is_open()) {
@@ -25,10 +26,12 @@ void SaveFile::save(const Grid& grid, const std::string& filename) {
     }
 }
 
+// Set the cell states in a grid from a temporary grid
 void SaveFile::setCellStates(Grid& grid, const std::vector<std::vector<char>>& tempGrid, int startRow, int endRow, int width) const {
     for (int y = startRow; y < endRow; ++y) {
         for (int x = 0; x < width; ++x) {
             char state = tempGrid[y][x];
+            // Set the cell state based on the character in the temporary grid
             if (state == '1') {
                 grid.setCellState(x, y, true);
             } else if (state == '0') {
@@ -44,8 +47,8 @@ void SaveFile::setCellStates(Grid& grid, const std::vector<std::vector<char>>& t
     }
 }
 
+// Load the grid from a file
 void SaveFile::load(Grid& grid, const std::string& filename) {
-    std::cout << "Loading file: " << filename << std::endl; // Debug print statement
 
     std::ifstream file(filename);
     if (!file.is_open()) {
@@ -53,10 +56,10 @@ void SaveFile::load(Grid& grid, const std::string& filename) {
         return;
     }
 
+    // Read the grid dimensions from the file
     int width;
     int height;
-    file >> width >> height;
-    std::cout << "Grid dimensions: " << width << "x" << height << std::endl;
+    file >> height >> width;
     grid = Grid(width, height, grid.isToric);
 
     std::string line;
@@ -89,4 +92,5 @@ void SaveFile::load(Grid& grid, const std::string& filename) {
     for (auto& thread : threads) {
         thread.join();
     }
+
 }
