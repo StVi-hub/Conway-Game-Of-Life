@@ -12,7 +12,7 @@
 //** Almost all the problems were solved,
 using namespace std;
 
-
+// Get user input for the Game of Life simulation
 std::tuple<std::string, int, int, int, bool> Interface::getUserInput() {
     string filename;
     int maxIterations;
@@ -96,12 +96,14 @@ std::tuple<std::string, int, int, int, bool> Interface::getUserInput() {
     return make_tuple(filename, maxIterations, useSFML, speed, isToric);
 }
 
+// Run the Game of Life simulation
 void Interface::Interaction() {
     auto [filename, maxIterations, useSFML, speed, isToric] = getUserInput();
     GameOfLife game(filename, maxIterations, speed, useSFML, isToric);
     game.run();
 }
 
+// Create the buttons in the interface
 void Interface::createButtons() const{
     slowButton.setRadius(25);
     slowButton.setPosition(sf::Vector2f(50, 315));
@@ -116,14 +118,14 @@ void Interface::createButtons() const{
     pauseButton.setFillColor(sf::Color::Magenta);
 }
 
+// Draw the buttons in the interface
 void Interface::drawButtons(sf::RenderWindow& window) const {
     window.draw(slowButton);
     window.draw(speedButton);
     window.draw(pauseButton);
 }
 
-
-
+// Handle button presses in the interface
 void Interface::handleButtonPress(sf::RenderWindow& window, GameOfLife& game) const {
     sf::Vector2i mousePos = sf::Mouse::getPosition(window);
 
@@ -136,6 +138,7 @@ void Interface::handleButtonPress(sf::RenderWindow& window, GameOfLife& game) co
     }
 }
 
+// Draw text in the interface
 void Interface::drawText(sf::RenderWindow& window, const GameOfLife& game, const sf::Font& font) const {
     sf::Text iterationText;
     iterationText.setFont(font);
@@ -189,6 +192,7 @@ void Interface::drawText(sf::RenderWindow& window, const GameOfLife& game, const
     window.draw(instructionsText);
 }
 
+// Run the counter in the interface
 void Interface::compteur(GameOfLife& game) const {
     sf::RenderWindow dataWindow(sf::VideoMode(500, 400), "Game of Life Data");
     createButtons();
@@ -197,7 +201,7 @@ void Interface::compteur(GameOfLife& game) const {
         cerr << "Error loading font" << endl;
         return;
     }
-
+    // Run the interface
     while (dataWindow.isOpen()) {
         handleEvents(dataWindow, game);
         dataWindow.clear();
@@ -207,6 +211,7 @@ void Interface::compteur(GameOfLife& game) const {
     }
 }
 
+// Handle events in the interface
 void Interface::handleEvents(sf::RenderWindow& window, GameOfLife& game) const {
     sf::Event event{};
     while (window.pollEvent(event)) {
@@ -218,6 +223,7 @@ void Interface::handleEvents(sf::RenderWindow& window, GameOfLife& game) const {
     }
 }
 
+// Run the SFML interface
 void Interface::runSFML(GameOfLife& game) {
     int windowWidth = game.getGrid().getWidth() * cellSize;
     int windowHeight = game.getGrid().getHeight() * cellSize;
@@ -257,14 +263,14 @@ void Interface::runSFML(GameOfLife& game) {
                 game.createFigure("mort.txt", *this);
             }
         }
-
+        // Update the game
         if (clock.getElapsedTime().asMilliseconds() >= game.getSpeed()) {
             if (!game.isPaused()) {
                 game.update();
             }
             clock.restart();
         }
-
+    // Draw the window
         window.clear();
         draw(window, game);
 
@@ -274,12 +280,13 @@ void Interface::runSFML(GameOfLife& game) {
 
         window.display();
     }
-
+    // Wait for the compteur thread to finish
     if (compteurThread.joinable()) {
         compteurThread.join();
     }
 }
 
+// Draw the interface
 void Interface::draw(sf::RenderWindow& window, const GameOfLife& game) const {
     int width = game.getGrid().getWidth();
     int height = game.getGrid().getHeight();
@@ -306,6 +313,7 @@ void Interface::draw(sf::RenderWindow& window, const GameOfLife& game) const {
     window.draw(cells);
 }
 
+// Get the color of a cell in the interface
 sf::Color Interface::getCellColor(const GameOfLife& game, int x, int y) const {
     if (game.getGrid().isCellAlive(x, y)) {
         return game.getGrid().isCellObstacle(x, y) ? sf::Color::Yellow : sf::Color::Green;
@@ -314,10 +322,12 @@ sf::Color Interface::getCellColor(const GameOfLife& game, int x, int y) const {
     }
 }
 
+// Get the cell size
 int Interface::getCellSize() const {
     return cellSize;
 }
 
+// Create the cursor in the interface
 sf::RectangleShape Interface::createCursor(const GameOfLife& game) const {
     int cellSize = getCellSize();
     sf::RectangleShape cursor(sf::Vector2f(cellSize - 1, cellSize - 1));
@@ -325,17 +335,17 @@ sf::RectangleShape Interface::createCursor(const GameOfLife& game) const {
     return cursor;
 }
 
-
+// Set the x cursor
 void Interface::setXCursor(int x) {
     xCursor = x;
 }
 
-
+// Set the y cursor
 void Interface::setYCursor(int y) {
     yCursor = y;
 }
 
-
+// Set the size of the Cell
 void Interface::setCellSize(int size) {
     cellSize = size;
 }
