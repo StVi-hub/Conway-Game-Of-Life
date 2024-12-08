@@ -6,55 +6,41 @@
 
 //*Problem of nesting solved for update section
 //**Problem nesting in grid to string
+//** Have to add the option to set the grid toric or not
 
 using namespace std;
 
-Grid::Grid(int width, int height) : width(width), height(height), cells(width, vector<Cell>(height)) {}
+Grid::Grid(int width, int height, bool isToric) : width(width), height(height), isToric(isToric), cells(width, vector<Cell>(height)) {}
 
 void Grid::update() {
-    // Création d'une copie initiale unique partagée par tous les threads
-    std::vector<std::vector<Cell>> newCells = cells;
+    // Crée une copie de l'état actuel des cellules pour stocker les nouveaux états
+    std::vector<std::vector<Cell>> nextCells = cells;
 
-    int numTasks = 3; // Nombre de threads
-    int rowsPerTask = height / numTasks; // Lignes par thread
-    std::vector<std::future<void>> futures;
+    // Nombre de threads à utiliser
+    int numThreads = std::thread::hardware_concurrency();
+    int rowsPerThread = height / numThreads;
 
-    // Lancement des threads pour traiter des sections distinctes
-    for (int i = 0; i < numTasks; ++i) {
-        int startRow = i * rowsPerTask;
-        int endRow = (i == numTasks - 1) ? height : startRow + rowsPerTask;
+    std::vector<std::thread> threads;
 
-        // Chaque thread met à jour une section de la grille
-        futures.push_back(std::async(std::launch::async, [this, &newCells, startRow, endRow]() {
-            for (int y = startRow; y < endRow; ++y) {
-                for (int x = 0; x < width; ++x) {
-                    if (isCellObstacle(x, y)) {
-                        continue; // Ignore les obstacles
-                    }
+    // Lancer les threads
+    for (int t = 0; t < numThreads; ++t) {
+        int startRow = t * rowsPerThread;
+        int endRow = (t == numThreads - 1) ? height : startRow + rowsPerThread;
 
-                    int aliveNeighbors = countAliveNeighbors(x, y);
-                    bool isAlive = isCellAlive(x, y);
-
-                    // Applique les règles du jeu
-                    if (isAlive && (aliveNeighbors < 2 || aliveNeighbors > 3)) {
-                        newCells[x][y].setAlive(false); // Meurt
-                    } else if (!isAlive && aliveNeighbors == 3) {
-                        newCells[x][y].setAlive(true); // Devient vivante
-                    }
-                }
-            }
-        }));
+        // Appel de la méthode updateSection dans un thread
+        threads.emplace_back(&Grid::updateSection, this, startRow, endRow, std::ref(nextCells));
     }
 
-    // Attendre que tous les threads aient terminé
-    for (auto& future : futures) {
-        future.get();
+    // Attendre que tous les threads terminent
+    for (std::thread& th : threads) {
+        if (th.joinable()) {
+            th.join();
+        }
     }
 
-    // Mise à jour de l'état principal (séquentielle)
-    cells = newCells;
+    // Mettre à jour la grille principale avec les nouveaux états
+    cells = nextCells;
 }
-
 
 std::string Grid::gridToString() const {
     std::string result;
@@ -69,31 +55,21 @@ std::string Grid::gridToString() const {
 
 }
 
-void Grid::updateSection(int startRow, int endRow) {
-    std::vector<std::vector<Cell>> newCells = cells; // Create a copy of the current state
-
+void Grid::updateSection(int startRow, int endRow, std::vector<std::vector<Cell>>& nextCells) {
     for (int y = startRow; y < endRow; ++y) {
         for (int x = 0; x < width; ++x) {
             if (isCellObstacle(x, y)) {
-                continue; // Skip obstacle cells
+                continue; // Ignore obstacles
             }
 
             int aliveNeighbors = countAliveNeighbors(x, y);
             bool isAlive = isCellAlive(x, y);
 
+            // Apply the rules of the game of life
             if (isAlive && (aliveNeighbors < 2 || aliveNeighbors > 3)) {
-                newCells[x][y].setAlive(false);
+                nextCells[x][y].setAlive(false); // Dies by loneliness or overpopulation
             } else if (!isAlive && aliveNeighbors == 3) {
-                newCells[x][y].setAlive(true);
-            }
-        }
-    }
-
-    // Update the cells with the new state
-    for (int y = startRow; y < endRow; ++y) {
-        for (int x = 0; x < width; ++x) {
-            if (!isCellObstacle(x, y)) {
-                cells[x][y] = newCells[x][y];
+                nextCells[x][y].setAlive(true); // Comes to life by reproduction
             }
         }
     }
@@ -145,9 +121,13 @@ int Grid::countAliveNeighbors(int x, int y) const {
     for (int i = -1; i <= 1; ++i) {
         for (int j = -1; j <= 1; ++j) {
             if (i == 0 && j == 0) continue;
-            int nx = (x + i + width) % width;
-            int ny = (y + j + height) % height;
-            if (isCellAlive(nx, ny)) {
+            int nx = x + i;
+            int ny = y + j;
+            if (isToric) {
+                nx = (nx + width) % width;
+                ny = (ny + height) % height;
+            }
+            if (nx >= 0 && nx < width && ny >= 0 && ny < height && isCellAlive(nx, ny)) {
                 count++;
             }
         }
@@ -202,7 +182,7 @@ void Grid::fusionGrid(Grid &figure, int y, int x) {
             bool cellAlive = figure.isCellAlive(j, i);
             bool cellObstacle = figure.isCellObstacle(j, i);
 
-            cout << "Cellule " << b << " " << a << " " << cellAlive << endl; //Affichage des changements
+            //cout << "Cellule " << b << " " << a << " " << cellAlive << endl; //Affichage des changements
             this->setCellState(a, b, cellAlive);
             this->setCellObstacle(a, b, cellObstacle);
         }

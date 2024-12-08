@@ -46,6 +46,8 @@ void SaveFile::setCellStates(Grid& grid, const std::vector<std::vector<char>>& t
 }
 
 void SaveFile::load(Grid& grid, const std::string& filename) {
+    std::cout << "Loading file: " << filename << std::endl; // Debug print statement
+
     std::ifstream file(filename);
     if (!file.is_open()) {
         std::cerr << "Failed to open file for loading: " << filename << std::endl;
@@ -56,7 +58,7 @@ void SaveFile::load(Grid& grid, const std::string& filename) {
     int height;
     file >> width >> height;
     std::cout << "Grid dimensions: " << width << "x" << height << std::endl;
-    grid = Grid(width, height);
+    grid = Grid(width, height, false);
 
     std::string line;
     std::getline(file, line); // consume the newline after dimensions

@@ -10,11 +10,12 @@
 using namespace std;
 
 
-std::tuple<std::string, int, int, int> Interface::getUserInput() {
+std::tuple<std::string, int, int, int, bool> Interface::getUserInput() {
     string filename;
     int maxIterations;
     int useSFML;
     int speed;
+    bool isToric;
 
     // Verify filename
     while (true) {
@@ -26,13 +27,10 @@ std::tuple<std::string, int, int, int> Interface::getUserInput() {
         if (file.is_open()) {
             file.close();
             break;
-        } else {
-            cerr << "Invalid filename. Please try again." << endl;
-            cin.clear();
-            cin.ignore(1, '\n');
-            continue;
         }
-    }
+        cerr << "Invalid filename. Please try again." << endl;
+        cin.clear();
+   }
 
     // Verify maxIterations
     while (true) {
@@ -68,12 +66,26 @@ std::tuple<std::string, int, int, int> Interface::getUserInput() {
         }
     }
 
-    return make_tuple(filename, maxIterations, useSFML, speed);
+    // Verify toric option
+    while (true) {
+        cout << "Choose grid type (1 for toric, 2 for normal): " << endl;
+        int toricOption;
+        cin >> toricOption;
+        if (cin.fail() || (toricOption != 1 && toricOption != 2)) {
+            cin.clear();
+            cerr << "Invalid option. Please enter 1 for toric or 2 for normal." << endl;
+        } else {
+            isToric = (toricOption == 1);
+            break;
+        }
+    }
+
+    return make_tuple(filename, maxIterations, useSFML, speed, isToric);
 }
 
 void Interface::Interaction() {
-    auto [filename, maxIterations, useSFML, speed] = getUserInput();
-    GameOfLife game(filename, maxIterations, speed, useSFML);
+    auto [filename, maxIterations, useSFML, speed, isToric] = getUserInput();
+    GameOfLife game(filename, maxIterations, speed, useSFML, isToric);
     game.run();
 }
 
@@ -213,28 +225,12 @@ void Interface::compteur(GameOfLife& game) const {
 }
 
 void Interface::handleEvents(sf::RenderWindow& window, GameOfLife& game) const {
-    int x;
-    int y;
     sf::Event event{};
     while (window.pollEvent(event)) {
         if (event.type == sf::Event::Closed) {
             window.close();
         } else if (event.type == sf::Event::MouseButtonPressed) {
             handleButtonPress(window, game);
-        } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Up)) {
-            game.setYCursor((game.getYCursor()-1)%game.getGrid().getHeight());
-
-        } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Down)) {
-            game.setYCursor((game.getYCursor()+1)%game.getGrid().getHeight());
-
-        } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right)) {
-            game.setXCursor((game.getXCursor()+1)%game.getGrid().getWidth());
-
-        } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left)) {
-            game.setXCursor((game.getXCursor()-1)%game.getGrid().getWidth());
-
-        } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Enter)) {
-            game.createFigure("glider.txt");
         }
     }
 }

@@ -13,12 +13,13 @@
 class Grid {
 private:
     int countAliveNeighbors(int x, int y) const;
+    int countAliveNeighborsTo(int x, int y) const;
     int width, height;
     std::vector<std::vector<Cell>> cells;
-    void updateSection(int startRow, int endRow);
-
+    void updateSection(int startRow, int endRow, std::vector<std::vector<Cell>>& newCells);
+    bool isToric;
 public:
-    Grid(int width, int height);
+    Grid(int width, int height, bool isToric);
     void update();
     void display() const;
     void setCellState(int x, int y, bool state);

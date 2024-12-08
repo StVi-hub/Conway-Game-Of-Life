@@ -13,7 +13,7 @@
 
 class GameOfLife {
 public:
-    GameOfLife(const std::string& filename, int maxIterations, int speed, int useSFML);
+    GameOfLife(const std::string& filename, int maxIterations, int speed, int useSFML, bool isToric);
     void run();
     void runSFML();
     void runConsole();
@@ -32,21 +32,21 @@ public:
     void createFigure(std::string filename);
     void setXCursor(int x);
     void setYCursor(int y);
-    int getXCursor();
-    int getYCursor();
-    sf::RectangleShape createCursor();
+    int getXCursor() const;
+    int getYCursor() const;
+    sf::RectangleShape createCursor() const;
 private:
     bool afficherCursor;
-    int xCursor;
-    int yCursor;
+    int xCursor=0;
+    int yCursor=0;
     Grid grid;
     int maxIterations;
     int speed;
     int useSFML;
     bool paused;
     int currentIteration=0;
-    const int cellSize = 10;
-    std::unordered_set<std::string> previousStates;
+    int cellSize = 10;
+    std::string previousState;
 };
 
 #endif // GAMEOFLIFE_H
