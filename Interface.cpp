@@ -12,6 +12,7 @@
 //** Almost all the problems were solved,
 using namespace std;
 
+
 // Get user input for the Game of Life simulation
 std::tuple<std::string, int, int, int, bool> Interface::getUserInput() {
     string filename;
@@ -126,6 +127,7 @@ void Interface::drawButtons(sf::RenderWindow& window) const {
 }
 
 // Handle button presses in the interface
+
 void Interface::handleButtonPress(sf::RenderWindow& window, GameOfLife& game) const {
     sf::Vector2i mousePos = sf::Mouse::getPosition(window);
 
@@ -224,10 +226,12 @@ void Interface::handleEvents(sf::RenderWindow& window, GameOfLife& game) const {
 }
 
 // Run the SFML interface
+
 void Interface::runSFML(GameOfLife& game) {
     int windowWidth = game.getGrid().getWidth() * cellSize;
     int windowHeight = game.getGrid().getHeight() * cellSize;
     sf::RenderWindow window(sf::VideoMode(windowWidth, windowHeight), "Game of Life Interface");
+
 
     std::thread compteurThread(&Interface::compteur, this, std::ref(game));
 
@@ -303,6 +307,7 @@ void Interface::draw(sf::RenderWindow& window, const GameOfLife& game) const {
             cells[index + 2].position = sf::Vector2f((x + 1) * cellSize, (y + 1) * cellSize);
             cells[index + 3].position = sf::Vector2f(x * cellSize, (y + 1) * cellSize);
 
+
             cells[index].color = color;
             cells[index + 1].color = color;
             cells[index + 2].color = color;
@@ -313,7 +318,9 @@ void Interface::draw(sf::RenderWindow& window, const GameOfLife& game) const {
     window.draw(cells);
 }
 
+
 // Get the color of a cell in the interface
+
 sf::Color Interface::getCellColor(const GameOfLife& game, int x, int y) const {
     if (game.getGrid().isCellAlive(x, y)) {
         return game.getGrid().isCellObstacle(x, y) ? sf::Color::Yellow : sf::Color::Green;
@@ -322,12 +329,16 @@ sf::Color Interface::getCellColor(const GameOfLife& game, int x, int y) const {
     }
 }
 
+
 // Get the cell size
+
 int Interface::getCellSize() const {
     return cellSize;
 }
 
+
 // Create the cursor in the interface
+
 sf::RectangleShape Interface::createCursor(const GameOfLife& game) const {
     int cellSize = getCellSize();
     sf::RectangleShape cursor(sf::Vector2f(cellSize - 1, cellSize - 1));
@@ -335,15 +346,19 @@ sf::RectangleShape Interface::createCursor(const GameOfLife& game) const {
     return cursor;
 }
 
+
 // Set the x cursor
+
 void Interface::setXCursor(int x) {
     xCursor = x;
 }
 
 // Set the y cursor
+
 void Interface::setYCursor(int y) {
     yCursor = y;
 }
+
 
 // Set the size of the Cell
 void Interface::setCellSize(int size) {

@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.29.6)
+
 project(01_Project)
 
 include(FetchContent)
@@ -12,7 +13,7 @@ include_directories("C:/Users/steve/OneDrive/Documentos/01 Cesi/Libraries/SFML-2
 set(SFML_DIR "C:/Users/steve/OneDrive/Documentos/01 Cesi/Libraries/SFML-2.6.2 t/SFML-2.6.2/lib/cmake/SFML")
 find_package(SFML 2.6 COMPONENTS graphics window system REQUIRED)
 
-# Main project executable
+
 add_executable(01_Project main.cpp
         Cell.cpp
         Cell.h
@@ -29,6 +30,7 @@ target_link_libraries(01_Project sfml-graphics sfml-window sfml-system)
 
 add_custom_command(TARGET 01_Project POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
+
         "C:/Users/steve/OneDrive/Documentos/01 Cesi/Libraries/SFML-2.6.2 t/SFML-2.6.2/bin"
         $<TARGET_FILE_DIR:01_Project>)
 
@@ -71,3 +73,4 @@ add_custom_command(TARGET debug_Manager POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
         "C:/Users/steve/OneDrive/Documentos/01 Cesi/Libraries/SFML-2.6.2 t/SFML-2.6.2/bin"
         $<TARGET_FILE_DIR:debug_Manager>)
+

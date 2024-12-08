@@ -1,3 +1,4 @@
+
 #include "SaveFile.h"
 #include <fstream>
 #include <iostream>
@@ -91,4 +92,5 @@ void SaveFile::load(Grid& grid, const std::string& filename) {
     for (auto& thread : threads) {
         thread.join();
     }
+
 }

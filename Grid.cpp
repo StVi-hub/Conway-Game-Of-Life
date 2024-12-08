@@ -10,11 +10,14 @@
 
 using namespace std;
 
+
 // Constructor for the Grid class
+
 Grid::Grid(int width, int height, bool isToric) : width(width), height(height), isToric(isToric), cells(width, vector<Cell>(height)) {}
 
 // Updates the grid to the next state
 void Grid::update() {
+
     // Create a copy of the current state of the cells to store the new states
     vector<vector<Cell>> nextCells = cells;
 
@@ -25,6 +28,7 @@ void Grid::update() {
     vector<thread> threads;
 
     // Launch the threads
+
     for (int t = 0; t < numThreads; ++t) {
         int startRow = t * rowsPerThread;
         int endRow = (t == numThreads - 1) ? height : startRow + rowsPerThread;
@@ -35,6 +39,7 @@ void Grid::update() {
 
     // Wait for all threads to finish
     for (thread& th : threads) {
+
         if (th.joinable()) {
             th.join();
         }
@@ -47,6 +52,7 @@ void Grid::update() {
 // Converts the grid to a string representation
 string Grid::gridToString() const {
     string result;
+
     for (int y = 0; y < getHeight(); ++y) {
         for (int x = 0; x < getWidth(); ++x) {
             result += isCellObstacle(x, y) ?  (isCellAlive(x,y) ? 'X' : 'x') : (isCellAlive(x, y) ? '1' : '0'); //**To look further, because nesting could make some problems
@@ -59,6 +65,7 @@ string Grid::gridToString() const {
 
 // Updates a section of the grid
 void Grid::updateSection(int startRow, int endRow, vector<vector<Cell>>& nextCells) {
+
     for (int y = startRow; y < endRow; ++y) {
         for (int x = 0; x < width; ++x) {
             if (isCellObstacle(x, y)) {
@@ -174,7 +181,9 @@ int Grid::countDeadCells() const {
 void Grid::fusionGrid(Grid &figure, int y, int x) {
     // Check if the figure is larger than the grid
     if (this->height < figure.getHeight() || this->width < figure.getWidth()) {
+
         cerr << "The figure is too large for the grid" << endl;
+
         return;
     }
 

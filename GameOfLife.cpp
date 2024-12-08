@@ -14,12 +14,15 @@ GameOfLife::GameOfLife(const std::string& filename, int maxIterations, int speed
     SaveFile::load(grid, filename); // Load the grid from the file
 }
 
-// Constructor that initializes the GameOfLife object with a Grid object
+
 GameOfLife::GameOfLife(const Grid& grid, int maxIterations, int speed, int useSFML, bool isToric)
     : grid(grid), maxIterations(maxIterations), speed(speed), useSFML(useSFML), paused(false), currentIteration(0)
 {}
 
+
 // Runs the Game of Life simulation
+
+
 void GameOfLife::run() {
     if (useSFML == 1) {
         runConsole(); // Run the console version
@@ -40,6 +43,7 @@ void GameOfLife::runConsole() {
     int suffix = 1;
 
     // Create a unique output directory
+
     while (std::filesystem::exists(outputDir)) {
         outputDir = "output_" + std::to_string(suffix);
         suffix++;
@@ -58,6 +62,7 @@ void GameOfLife::runConsole() {
         grid.display(); // Display the grid
 
         // Save the current state to a file
+
         std::ofstream outFile(outputDir + "/iteration_" + std::to_string(getcurrentIteration()) + ".txt");
         for (int y = 0; y < grid.getHeight(); ++y) {
             for (int x = 0; x < grid.getWidth(); ++x) {
@@ -69,7 +74,9 @@ void GameOfLife::runConsole() {
     }
 }
 
+
 // Sets the speed of the simulation
+
 void GameOfLife::setSpeed(int newSpeed) {
     speed = newSpeed > 0 ? newSpeed : speed;
 }
@@ -98,12 +105,14 @@ void GameOfLife::update() {
         } else {
             previousState = currentState;
             grid.update(); // Update the grid
+
             currentIteration++;
         }
     }
 }
 
 // Gets the current iteration number
+
 int GameOfLife::getcurrentIteration() const {
     return currentIteration;
 }
@@ -123,9 +132,11 @@ const Grid& GameOfLife::getGrid() const {
     return grid;
 }
 
+
 // Creates a figure from a file and merges it into the grid
 void GameOfLife::createFigure(const std::string& filename, const Interface& interface) {
     Grid figure(1, 1, grid.isToric);
     SaveFile::load(figure, filename); // Load the figure from the file
     grid.fusionGrid(figure, interface.getYCursor(), interface.getXCursor()); // Merge the figure into the grid
+
 }
