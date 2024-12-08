@@ -38,7 +38,10 @@ std::tuple<std::string, int, int, int, bool> Interface::getUserInput() {
         cin >> maxIterations;
         if (cin.fail() || maxIterations <= 0) {
             cerr << "Invalid number of iterations. Please enter a positive integer." << endl;
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
         } else {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
             break;
         }
     }
@@ -49,8 +52,10 @@ std::tuple<std::string, int, int, int, bool> Interface::getUserInput() {
         cin >> useSFML;
         if (cin.fail() || (useSFML != 1 && useSFML != 2)) {
             cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
             cerr << "Invalid option. Please enter 1 for console or 2 for SFML." << endl;
         } else {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
             break;
         }
     }
@@ -61,7 +66,10 @@ std::tuple<std::string, int, int, int, bool> Interface::getUserInput() {
         cin >> speed;
         if (cin.fail() || speed <= 0) {
             cerr << "Invalid speed. Please enter a positive integer." << endl;
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
         } else {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
             break;
         }
     }
@@ -73,9 +81,11 @@ std::tuple<std::string, int, int, int, bool> Interface::getUserInput() {
         cin >> toricOption;
         if (cin.fail() || (toricOption != 1 && toricOption != 2)) {
             cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
             cerr << "Invalid option. Please enter 1 for toric or 2 for normal." << endl;
         } else {
             isToric = (toricOption == 1);
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
             break;
         }
     }
@@ -109,36 +119,6 @@ void Interface::drawButtons(sf::RenderWindow& window) const {
     window.draw(pauseButton);
 }
 
-void Interface::handleKeyPress(GameOfLife& game) const {
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Space)) {
-        game.togglePause();
-    } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::G)) {
-        game.togglePause();
-        int x = 0;
-        int y = 0;
-        cout << "Positionner la figure avec les fleches puis faire 'entrer'" << endl;
-        bool positionnement = true;
-        while(positionnement) {
-            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Enter)) {
-                positionnement = false;
-            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Up)) {
-                y -= 1;
-                y = y % game.getGrid().getHeight();
-            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Down)) {
-                y += 1;
-                y = y % game.getGrid().getHeight();
-            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right)) {
-                x += 1;
-                x = x % game.getGrid().getWidth();
-            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left)) {
-                x -= 1;
-                x = x % game.getGrid().getWidth();
-            }
-            game.setXCursor(x);
-            game.setYCursor(y);
-        }
-    }
-}
 
 
 void Interface::handleButtonPress(sf::RenderWindow& window, GameOfLife& game) const {
