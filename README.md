@@ -1,6 +1,8 @@
 # POO-project
-A Game of Life in C++
 
+Project Information
+This project was developed using CLion, an IDE by JetBrains. CLion provides a powerful environment for C and C++ development, including features like code analysis, refactoring, and integrated debugging. The project uses CMake as the build system, which is fully supported by both CLion and Visual Studio Code.  By following the steps below, you can set up and run the project in Visual Studio Code, even though it was originally created in CLion.
+The project has 3 principal parts. The code for the client, a cpp with multiples unitary test. And also if needed in the folder debug is the same code that the principal, but with all the step for debug if needed.  
 
 
 ## Using the Code in Visual Studio Code
