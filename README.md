@@ -2,8 +2,19 @@
 
 Project Information
 This project was developed using CLion, an IDE by JetBrains. CLion provides a powerful environment for C and C++ development, including features like code analysis, refactoring, and integrated debugging. The project uses CMake as the build system, which is fully supported by both CLion and Visual Studio Code.  By following the steps below, you can set up and run the project in Visual Studio Code, even though it was originally created in CLion.
-The project has 3 principal parts. The code for the client, a cpp with multiples unitary test. And also if needed in the folder debug is the same code that the principal, but with all the step for debug if needed.  
 
+**Project Structure**:
+
+The project consists of three main parts:  
+-Client Code:  
+This is the main codebase for the project, containing the implementation of the core functionality.
+
+-Unit Tests:  
+A separate C++ file containing multiple unit tests to ensure the correctness and reliability of the client code.
+
+-Debug Code:
+
+Located in the debug folder, this contains the same code as the main client code but includes additional steps and configurations to facilitate debugging if needed.
 
 ## Using the Code in Visual Studio Code
 
