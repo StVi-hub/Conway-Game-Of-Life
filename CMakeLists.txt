@@ -2,18 +2,34 @@ cmake_minimum_required(VERSION 3.29.6)
 
 project(01_Project)
 
-include(FetchContent)
+# Use CMake's built-in variable to define the SFML path
+# If the SFML path is provided via environment variables, it will be used.
+# Otherwise, it will use a default relative path.
 
-set(CMAKE_CXX_STANDARD 20)
+# Set the path for SFML
+if(NOT DEFINED ENV{SFML_DIR})
+    set(SFML_DIR "${CMAKE_SOURCE_DIR}/../Libraries/SFML-2.6.2_t/SFML-2.6.2/lib/cmake/SFML")
+else()
+    set(SFML_DIR $ENV{SFML_DIR})
+endif()
 
-# Set the SFML include directory
-include_directories("C:/Users/steve/OneDrive/Documentos/01 Cesi/Libraries/SFML-2.6.2 t/SFML-2.6.2/include")
+# Check if SFML_DIR exists
+if(EXISTS ${SFML_DIR})
+    message(STATUS "Using SFML from ${SFML_DIR}")
+else()
+    message(FATAL_ERROR "SFML directory not found. Set the SFML_DIR environment variable or provide a relative path.")
+endif()
 
-# Find and link SFML
-set(SFML_DIR "C:/Users/steve/OneDrive/Documentos/01 Cesi/Libraries/SFML-2.6.2 t/SFML-2.6.2/lib/cmake/SFML")
+# Use the SFML directory to find SFML
 find_package(SFML 2.6 COMPONENTS graphics window system REQUIRED)
 
+# Set C++ standard
+set(CMAKE_CXX_STANDARD 20)
 
+# Include SFML headers using the relative path
+include_directories(${SFML_DIR}/../../include)
+
+# Add the main executable
 add_executable(01_Project main.cpp
         Cell.cpp
         Cell.h
@@ -28,10 +44,10 @@ add_executable(01_Project main.cpp
 
 target_link_libraries(01_Project sfml-graphics sfml-window sfml-system)
 
+# Copy SFML binaries post-build
 add_custom_command(TARGET 01_Project POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
-
-        "C:/Users/steve/OneDrive/Documentos/01 Cesi/Libraries/SFML-2.6.2 t/SFML-2.6.2/bin"
+        "${SFML_DIR}/../../bin"
         $<TARGET_FILE_DIR:01_Project>)
 
 # Test executable
@@ -51,7 +67,7 @@ target_link_libraries(test_Manager sfml-graphics sfml-window sfml-system)
 
 add_custom_command(TARGET test_Manager POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "C:/Users/steve/OneDrive/Documentos/01 Cesi/Libraries/SFML-2.6.2 t/SFML-2.6.2/bin"
+        "${SFML_DIR}/../../bin"
         $<TARGET_FILE_DIR:test_Manager>)
 
 # Debug executable
@@ -71,6 +87,5 @@ target_link_libraries(debug_Manager sfml-graphics sfml-window sfml-system)
 
 add_custom_command(TARGET debug_Manager POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "C:/Users/steve/OneDrive/Documentos/01 Cesi/Libraries/SFML-2.6.2 t/SFML-2.6.2/bin"
+        "${SFML_DIR}/../../bin"
         $<TARGET_FILE_DIR:debug_Manager>)
-
