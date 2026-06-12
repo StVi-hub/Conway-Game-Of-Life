@@ -3,7 +3,6 @@
 #include <iostream>
 #include <fstream>
 #include <tuple>
-#include <format>
 #include <thread>
 
 using namespace std;
@@ -147,14 +146,14 @@ void Interface::drawText(sf::RenderWindow& window, const GameOfLife& game, const
     iterationText.setCharacterSize(24);
     iterationText.setFillColor(sf::Color::White);
     iterationText.setPosition(10, 10);
-    iterationText.setString(std::format("Current iteration: {}", game.getcurrentIteration()));
+    iterationText.setString("Current iteration: " + std::to_string(game.getcurrentIteration()));
 
     sf::Text speedText;
     speedText.setFont(font);
     speedText.setCharacterSize(24);
     speedText.setFillColor(sf::Color::White);
     speedText.setPosition(10, 50);
-    speedText.setString(std::format("Speed: {}", game.getSpeed()));
+    speedText.setString("Speed: " + std::to_string(game.getSpeed()));
 
     sf::Text pausedText;
     pausedText.setFont(font);
@@ -168,14 +167,14 @@ void Interface::drawText(sf::RenderWindow& window, const GameOfLife& game, const
     aliveCellsText.setCharacterSize(24);
     aliveCellsText.setFillColor(sf::Color::White);
     aliveCellsText.setPosition(10, 130);
-    aliveCellsText.setString(std::format("Alive cells: {}", game.getAliveCellCount()));
+    aliveCellsText.setString("Alive cells: " + std::to_string(game.getAliveCellCount()));
 
     sf::Text deadCellsText;
     deadCellsText.setFont(font);
     deadCellsText.setCharacterSize(24);
     deadCellsText.setFillColor(sf::Color::White);
     deadCellsText.setPosition(10, 170);
-    deadCellsText.setString(std::format("Dead cells: {}", game.getDeadCellCount()));
+    deadCellsText.setString("Dead cells: " + std::to_string(game.getDeadCellCount()));
 
     sf::Text instructionsText;
     instructionsText.setFont(font);

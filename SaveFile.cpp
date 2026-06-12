@@ -59,7 +59,7 @@ void SaveFile::load(Grid& grid, const std::string& filename) {
     // Read the grid dimensions from the file
     int width;
     int height;
-    file >> height >> width;
+    file >> width >> height;
     grid = Grid(width, height, grid.isToric);
 
     std::string line;
